@@ -32,6 +32,7 @@
         inputs.self.modules.nixos.niri
         inputs.self.modules.nixos.kdeconnect
         inputs.self.modules.nixos.kde
+        inputs.self.modules.nixos.virt-manager
       ];
 
       config = lib.mkMerge [
