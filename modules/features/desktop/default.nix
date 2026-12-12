@@ -38,7 +38,7 @@
         {
           environment.systemPackages = with pkgs; [
             config.my.terminal
-            lunar-client
+            prismlauncher
             heroic
             gale
             prusa-slicer
