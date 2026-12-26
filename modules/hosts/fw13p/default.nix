@@ -32,7 +32,6 @@
                 enable = true;
                 displayConfig = ./displays.lua;
               };
-              browser = "floorp";
             };
             hardware = {
               laptop = true;
