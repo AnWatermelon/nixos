@@ -7,7 +7,7 @@
         "vivaldi"
         "floorp"
       ];
-      default = "vivaldi";
+      default = "zen";
       description = "Default web browser";
     };
     browserCommand = lib.mkOption {

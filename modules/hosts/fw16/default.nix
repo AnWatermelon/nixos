@@ -49,7 +49,6 @@
             dotfiles.live = true;
             kernel.cachyos = "bore-zen4";
             desktop = {
-              browser = "zen";
               hyprland = {
                 enable = true;
                 displayConfig = ./displays.lua;
