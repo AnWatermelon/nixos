@@ -21,10 +21,11 @@
       }
 
       (
-        { lib, pkgs, ... }:
+        { pkgs, ... }:
         {
-          # see nix-cachyos-kernel-fw16 in flake.nix
-          nixpkgs.overlays = lib.mkAfter [ inputs.nix-cachyos-kernel-fw16.overlays.pinned ];
+          # Panel Replay + VRR stutters the eDP after s2idle on 7.3+; drop once fixed upstream
+          # https://gitlab.freedesktop.org/drm/amd/-/work_items/6300
+          hardware.amdgpu.dcDebugMask.disableReplay = true;
 
           fileSystems."/home".neededForBoot = true;
 
