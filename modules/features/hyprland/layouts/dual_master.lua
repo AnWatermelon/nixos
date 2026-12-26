@@ -666,6 +666,7 @@ local layout_definition = {
     name = "dual_master",
     display_name = "Dual-Monitor Master",
     engine = "lua:dual_master",
+    min_monitors = 2,
 
     is_available = function(self)
         return M.is_available()

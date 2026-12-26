@@ -4,6 +4,50 @@ M.layouts = {}
 M.layout_order = {}
 M.current_name = nil
 
+-- Persist the user-selected layout across sessions/reboots.
+local function state_file()
+    local ok, path = pcall(function()
+        local base = os.getenv("XDG_STATE_HOME")
+        if not base or base == "" then
+            base = (os.getenv("HOME") or "") .. "/.local/state"
+        end
+        return base .. "/hypr/layout"
+    end)
+    return ok and path or nil
+end
+
+function M.load_saved_layout()
+    local path = state_file()
+    if not path then return nil end
+    local ok, name = pcall(function()
+        local f = io.open(path, "r")
+        if not f then return nil end
+        local content = f:read("*l")
+        f:close()
+        return content
+    end)
+    if ok and name and name ~= "" then
+        return name
+    end
+    return nil
+end
+
+local function save_layout(name)
+    local path = state_file()
+    if not path then return end
+    pcall(function()
+        local f = io.open(path, "w")
+        if not f then
+            os.execute("mkdir -p '" .. path:match("(.*)/") .. "'")
+            f = io.open(path, "w")
+        end
+        if f then
+            f:write(name, "\n")
+            f:close()
+        end
+    end)
+end
+
 function M.register(def)
     assert(def.name and def.engine, "Layout must define name and engine")
     def.display_name = def.display_name or def.name
@@ -47,7 +91,11 @@ function M.get_active_layout()
     return M.layouts[M.current_name]
 end
 
-function M.set_layout(name, silent)
+-- `persist`: remember this as the preferred layout. Defaults to true unless
+-- `silent`, so startup restores and automatic fallbacks don't overwrite the
+-- saved choice.
+function M.set_layout(name, silent, persist)
+    if persist == nil then persist = not silent end
     local layout = M.layouts[name]
     if not layout then
         hl.notification.create({ text = "Unknown layout: " .. tostring(name), timeout = 3000 })
@@ -70,6 +118,9 @@ function M.set_layout(name, silent)
     end
 
     M.current_name = name
+    if persist then
+        save_layout(name)
+    end
 
     hl.config({
         general = {
@@ -91,8 +142,9 @@ function M.set_layout(name, silent)
     return true
 end
 
-function M.cycle_layout(step)
+function M.cycle_layout(step, persist)
     step = step or 1
+    if persist == nil then persist = true end
     if #M.layout_order == 0 then return end
 
     local current_idx = 1
@@ -108,7 +160,7 @@ function M.cycle_layout(step)
         local candidate_idx = ((current_idx - 1 + (step * offset)) % n) + 1
         local candidate_name = M.layout_order[candidate_idx]
         if M.is_layout_available(candidate_name) then
-            M.set_layout(candidate_name)
+            M.set_layout(candidate_name, false, persist)
             return
         end
     end
@@ -127,15 +179,31 @@ function M.dispatch_action(action_name, ...)
 end
 
 local function handle_monitor_change()
+    -- If the saved layout needs multiple monitors and enough are connected
+    -- again (e.g. a monitor was unplugged then reconnected), switch back to it.
+    local saved = M.load_saved_layout()
+    local saved_layout = saved and M.layouts[saved]
+    if saved_layout
+        and (saved_layout.min_monitors or 1) > 1
+        and saved ~= M.current_name
+        and M.is_layout_available(saved)
+    then
+        M.set_layout(saved, false, false)
+        return
+    end
+
     if M.current_name and not M.is_layout_available(M.current_name) then
         local old_layout = M.layouts[M.current_name]
         local name = old_layout and old_layout.display_name or M.current_name
+        local reason = (old_layout and old_layout.min_monitors)
+            and ("requires " .. old_layout.min_monitors .. " monitors")
+            or "unavailable"
         hl.notification.create({
-            text = name .. " disabled (requires 2 monitors). Switching to Dwindle.",
+            text = name .. " disabled (" .. reason .. "). Switching to Dwindle.",
             timeout = 3000,
         })
-        if not M.set_layout("dwindle") then
-            M.cycle_layout(1)
+        if not M.set_layout("dwindle", false, false) then
+            M.cycle_layout(1, false)
         end
     end
 end
