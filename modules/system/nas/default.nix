@@ -51,7 +51,7 @@
             ${pkgs.rclone}/bin/rclone mount nas:NAS /home/maxfh/shared \
               --vfs-cache-mode full \
               --vfs-cache-max-age 720h \
-              --dir-cache-time 1h \
+              --dir-cache-time 10s \
               --cache-dir /home/maxfh/.cache/rclone \
               --umask 022
           '';
