@@ -4,6 +4,18 @@ M.layouts = {}
 M.layout_order = {}
 M.current_name = nil
 
+local DEFAULT_SWIPE_ACTION = "workspace"
+M.swipe_action = nil
+
+local function apply_swipe_action(action)
+    if M.swipe_action == action then return end
+    if M.swipe_action then
+        hl.gesture({ fingers = 3, direction = "horizontal", action = "unset" })
+    end
+    hl.gesture({ fingers = 3, direction = "horizontal", action = action })
+    M.swipe_action = action
+end
+
 -- Persist the user-selected layout across sessions/reboots.
 local function state_file()
     local ok, path = pcall(function()
@@ -127,6 +139,8 @@ function M.set_layout(name, silent, persist)
             layout = layout.engine,
         },
     })
+
+    apply_swipe_action(layout.swipe_action or DEFAULT_SWIPE_ACTION)
 
     if layout.on_activate then
         pcall(layout.on_activate, layout)

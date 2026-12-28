@@ -4,17 +4,12 @@ M.config = {
     resize_step = 0.05,
 }
 
-local gesture_overridden = false
-
-local function set_swipe_action(action)
-    hl.gesture({ fingers = 3, direction = "horizontal", action = "unset" })
-    hl.gesture({ fingers = 3, direction = "horizontal", action = action })
-end
-
 M.definition = {
     name = "scrolling",
     display_name = "Scrolling",
     engine = "scrolling",
+    -- 3-finger horizontal swipe scrolls columns instead of switching workspaces.
+    swipe_action = "scroll_move",
 
     init = function(self)
         hl.config({
@@ -24,18 +19,6 @@ M.definition = {
                 explicit_column_widths = "0.333, 0.5, 0.667, 1.0",
             },
         })
-    end,
-
-    on_activate = function(self)
-        if gesture_overridden then return end
-        set_swipe_action("scroll_move")
-        gesture_overridden = true
-    end,
-
-    on_deactivate = function(self)
-        if not gesture_overridden then return end
-        set_swipe_action("workspace")
-        gesture_overridden = false
     end,
 
     actions = {
