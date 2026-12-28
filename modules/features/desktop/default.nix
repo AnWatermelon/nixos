@@ -39,9 +39,9 @@
         {
           # Electrum's python deps are broken on current nixpkgs. Drop these once
           nixpkgs.overlays = [
-            (final: prev: {
+            (_final: prev: {
               pythonPackagesExtensions = prev.pythonPackagesExtensions ++ [
-                (pyfinal: pyprev: {
+                (_pyfinal: pyprev: {
                   # (via trezor) pins flit_core<4 as build backend; nixpkgs has 4.x.
                   construct-classes = pyprev.construct-classes.overridePythonAttrs (old: {
                     postPatch = (old.postPatch or "") + ''
