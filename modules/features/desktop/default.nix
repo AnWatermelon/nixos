@@ -37,12 +37,32 @@
 
       config = lib.mkMerge [
         {
+          # Electrum's python deps are broken on current nixpkgs. Drop these once
+          nixpkgs.overlays = [
+            (final: prev: {
+              pythonPackagesExtensions = prev.pythonPackagesExtensions ++ [
+                (pyfinal: pyprev: {
+                  # (via trezor) pins flit_core<4 as build backend; nixpkgs has 4.x.
+                  construct-classes = pyprev.construct-classes.overridePythonAttrs (old: {
+                    postPatch = (old.postPatch or "") + ''
+                      substituteInPlace pyproject.toml \
+                        --replace-fail 'flit_core>=3.4,<4' 'flit_core>=3.4'
+                    '';
+                  });
+                  # Test collection crashes on the newer pytest-asyncio; tests only.
+                  aiorpcx = pyprev.aiorpcx.overridePythonAttrs { doCheck = false; };
+                })
+              ];
+            })
+          ];
+        }
+        {
           environment.systemPackages = with pkgs; [
             config.my.terminal
             prismlauncher
             heroic
             gale
-            prusa-slicer
+            inputs.nixpkgs-stable.legacyPackages.${pkgs.stdenv.hostPlatform.system}.prusa-slicer
             antigravity-ide
             spotify-player
             electrum
