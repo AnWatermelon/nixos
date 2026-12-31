@@ -104,6 +104,8 @@
               --workdir "$state/bisync" \
               --links \
               --create-empty-src-dirs \
+              --fix-case \
+              --max-delete 100 \
               --conflict-resolve newer \
               --resilient --recover --max-lock 2m \
               --exclude '*.{{[0-9a-f]{8}}}.partial' \
