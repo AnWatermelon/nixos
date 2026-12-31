@@ -12,6 +12,7 @@
     {
       imports = [
         ./options.nix
+        inputs.self.modules.nixos.stable
         inputs.self.modules.nixos.steam
         inputs.self.modules.nixos.vivaldi
         inputs.self.modules.nixos.zen-browser
@@ -62,7 +63,7 @@
             prismlauncher
             heroic
             gale
-            inputs.nixpkgs-stable.legacyPackages.${pkgs.stdenv.hostPlatform.system}.prusa-slicer
+            prusa-slicer
             antigravity-ide
             spotify-player
             electrum

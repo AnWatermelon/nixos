@@ -1,4 +1,3 @@
-{ inputs, ... }:
 {
   flake.modules.nixos.nemo =
     {
@@ -15,8 +14,7 @@
         pkgs.unzip
         pkgs.zip
         pkgs.p7zip
-        # gnustep-base fails to configure on unstable (Dec 2026); back to pkgs.unar once fixed.
-        inputs.nixpkgs-stable.legacyPackages.${pkgs.stdenv.hostPlatform.system}.unar
+        pkgs.unar
       ];
 
       programs.dconf.profiles.user.databases = [

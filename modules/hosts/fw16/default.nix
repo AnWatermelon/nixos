@@ -41,7 +41,7 @@
             # Plasma's default browser, see the kde module
             packages = [
               pkgs.google-chrome
-              inputs.nixpkgs-stable.legacyPackages.${pkgs.stdenv.hostPlatform.system}.onlyoffice-desktopeditors
+              pkgs.onlyoffice-desktopeditors
             ];
           };
 
