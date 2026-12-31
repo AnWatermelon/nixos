@@ -22,7 +22,6 @@
 
       {
         my = {
-          dotfiles.live = true;
           kernel.cachyos = "bore-zen4";
           desktop = {
             hyprland = {

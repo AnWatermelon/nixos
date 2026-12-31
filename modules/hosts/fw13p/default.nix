@@ -25,7 +25,6 @@
         { pkgs, ... }:
         {
           my = {
-            dotfiles.live = true;
             kernel.cachyos = "bore-x86_64-v3";
             desktop = {
               hyprland = {
